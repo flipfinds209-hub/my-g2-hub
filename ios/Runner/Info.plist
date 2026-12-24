@@ -78,10 +78,6 @@
 	<string>G2 Hub shows today's and tomorrow's events from your calendars on your glasses.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>G2 Hub listens through the phone microphone for live translation when you choose the phone mic.</string>
-	<key>NSHealthShareUsageDescription</key>
-	<string>G2 Hub reads today's steps, heart rate and last night's sleep to show them on the health card of your glasses.</string>
-	<key>NSHealthUpdateUsageDescription</key>
-	<string>G2 Hub does not write to Apple Health; it only reads steps, heart rate and sleep for your glasses.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>bluetooth-central</string>

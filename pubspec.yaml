@@ -16,7 +16,6 @@ dependencies:
   device_calendar: ^4.3.3
   flutter_foreground_task: any
   geolocator: any
-  health: any
   http: any
   image: any
   path_provider: any

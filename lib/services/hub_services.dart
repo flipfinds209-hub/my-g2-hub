@@ -52,7 +52,7 @@ class HubServices extends ChangeNotifier with WidgetsBindingObserver {
     notifications = NotificationService(data: () => hub.data, features: () => features, log: _logw);
     nav = NavService(net: this.net, features: () => features, data: () => hub.data, log: _logw);
     sync = SyncEngine<G2Features>(log: _logw);
-    healthSource = startTimers ? PluginHealthSource() : const NoHealthSource();
+    healthSource = const NoHealthSource();
     _register();
   }
 

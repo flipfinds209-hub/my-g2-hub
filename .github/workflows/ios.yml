@@ -29,6 +29,12 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Use the newest Xcode 26 on this Mac
+        run: |
+          ls -d /Applications/Xcode*.app
+          new=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          if [ -n "$new" ]; then sudo xcode-select -s "$new"; fi
+          xcodebuild -version
       - run: flutter --version
       - run: flutter pub get
       - name: Build without signing

@@ -6,11 +6,7 @@
 /// The plugin sits behind [HealthSource] so the logic is tested with a fake.
 library;
 
-import 'dart:io' show Platform;
 import 'dart:math';
-
-import 'package:flutter/foundation.dart';
-import 'package:health/health.dart';
 
 import '../logic/health_values.dart';
 
@@ -100,95 +96,7 @@ Set<String> applyReading(Map<String, num> values, HealthReading r) {
   return changed;
 }
 
-/// Health Connect (Android) / Apple Health (iOS) through the `health` plugin.
-class PluginHealthSource implements HealthSource {
-  final _health = Health();
-  bool _configured = false;
-
-  static const _types = [HealthDataType.STEPS, HealthDataType.HEART_RATE, HealthDataType.SLEEP_SESSION];
-  static const _read = [HealthDataAccess.READ, HealthDataAccess.READ, HealthDataAccess.READ];
-
-  bool get _android => !kIsWeb && Platform.isAndroid;
-  bool get _ios => !kIsWeb && Platform.isIOS;
-
-  @override
-  String get name => _ios ? 'Apple Health' : 'Health Connect';
-
-  Future<bool> _setup() async {
-    if (!_android && !_ios) return false;
-    if (!_configured) {
-      await _health.configure();
-      _configured = true;
-    }
-    return true;
-  }
-
-  @override
-  Future<HealthAvailability> availability() async {
-    try {
-      if (!await _setup()) return HealthAvailability.unsupported;
-      if (_ios) return HealthAvailability.available;
-      return switch (await _health.getHealthConnectSdkStatus()) {
-        HealthConnectSdkStatus.sdkAvailable => HealthAvailability.available,
-        HealthConnectSdkStatus.sdkUnavailableProviderUpdateRequired => HealthAvailability.updateRequired,
-        HealthConnectSdkStatus.sdkUnavailable => HealthAvailability.notInstalled,
-        null => HealthAvailability.unsupported,
-      };
-    } catch (_) {
-      return HealthAvailability.unsupported;
-    }
-  }
-
-  @override
-  Future<bool> hasAccess() async {
-    try {
-      if (!await _setup()) return false;
-      // iOS never says whether read access was granted (privacy): null = "asked before".
-      return await _health.hasPermissions(_types, permissions: _read) ?? _ios;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  @override
-  Future<bool> requestAccess() async {
-    try {
-      if (!await _setup()) return false;
-      return await _health.requestAuthorization(_types, permissions: _read);
-    } catch (_) {
-      return false;
-    }
-  }
-
-  @override
-  Future<void> install() async {
-    try {
-      if (await _setup()) await _health.installHealthConnect();
-    } catch (_) {}
-  }
-
-  @override
-  Future<HealthReading> read(DateTime now) async {
-    if (!await _setup()) throw StateError('No health data on this phone');
-    final midnight = DateTime(now.year, now.month, now.day);
-    final steps = await _health.getTotalStepsInInterval(midnight, now);
-    final hr = await _health.getHealthDataFromTypes(types: const [HealthDataType.HEART_RATE], startTime: midnight, endTime: now);
-    final sleepFrom = DateTime(now.year, now.month, now.day - 1, 6);
-    final sleep = await _health.getHealthDataFromTypes(types: const [HealthDataType.SLEEP_SESSION], startTime: sleepFrom, endTime: now);
-    final beats = [
-      for (final p in hr)
-        if (p.value is NumericHealthValue) (p.dateTo, (p.value as NumericHealthValue).numericValue.round()),
-    ]..sort((a, b) => a.$1.compareTo(b.$1));
-    return HealthReading(
-      steps: steps,
-      heartRate: beats.isEmpty ? null : beats.last.$2,
-      heartRateAvg: beats.isEmpty ? null : (beats.map((b) => b.$2).reduce((a, b) => a + b) / beats.length).round(),
-      sleepMinutes: sleepMinutesLastNight([for (final p in sleep) (p.dateFrom, p.dateTo)], now),
-    );
-  }
-}
-
-/// No health store (tests, desktop).
+/// This app does not read Apple Health (the `health` plugin was removed).
 class NoHealthSource implements HealthSource {
   const NoHealthSource();
   @override
