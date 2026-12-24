@@ -6,8 +6,19 @@ on:
 permissions:
   contents: read
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
   ios:
-    runs-on: macos-latest
+    # Intel runners: the arm64 ones were out of capacity.
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -16,8 +27,6 @@ jobs:
           channel: stable
       - run: flutter --version
       - run: flutter pub get
-      - name: Check code
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Build without signing
         run: flutter build ios --release --no-codesign
       - name: Package
