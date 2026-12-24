@@ -17,8 +17,12 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
   ios:
-    # Intel runners: the arm64 ones were out of capacity.
-    runs-on: macos-15-intel
+    # Several Mac types, because GitHub has been short of runners. Any one passing is enough.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +41,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: my-g2-hub
+          name: my-g2-hub-${{ matrix.os }}
           path: |
             my-g2-hub.ipa
             pubspec.lock
