@@ -1,0 +1,30 @@
+name: g2_mobile
+description: Home screen (news, weather, calendar) for Even Realities G2 glasses, without the Even app.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.8.0 <4.0.0"
+
+# "any" lets the first build pick a matching set; the build uploads pubspec.lock so versions can be pinned after.
+dependencies:
+  flutter:
+    sdk: flutter
+  archive: any
+  clock: any
+  crypto: any
+  device_calendar: any
+  flutter_foreground_task: any
+  geolocator: any
+  health: any
+  http: any
+  image: any
+  path_provider: any
+  shared_preferences: any
+  timezone: any
+  universal_ble: any
+  webview_flutter: any
+  xml: any
+
+flutter:
+  uses-material-design: true
