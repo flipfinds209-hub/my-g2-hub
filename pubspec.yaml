@@ -13,7 +13,7 @@ dependencies:
   archive: any
   clock: any
   crypto: any
-  device_calendar: any
+  device_calendar: ^4.3.3
   flutter_foreground_task: any
   geolocator: any
   health: any
